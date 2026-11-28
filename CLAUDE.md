@@ -38,6 +38,7 @@ A system that runs a café or restaurant in Kosovo, built around how service act
 - **QR features:** digital menu, "call the waiter" and "bring the bill" buttons, and QR ordering for terraces, beach bars and takeaway, where staff accept each order on the POS.
 - **Venue's own online ordering page** and, only if APIs exist, a delivery inbox (Wolt/Glovo).
 - **Stock and recipe costing.**
+- **Insights and offer suggestions:** weekly findings for the owner (best and worst sellers, slow hours, items bought together, falling items) and suggested offers framed as experiments, measured against the venue's own baseline.
 
 **The bet:** from 2026 Kosovo allows fiscal receipts from *certified software* (SEF), not only hardware fiscal cash registers. Every venue must stay compliant, which gets us the meeting. Plain fiscal software will be cheap and crowded, so we win by fitting the waiter-led macchiato culture, never losing a sale or a receipt when the internet drops, and keeping support calls rare.
 
@@ -345,7 +346,7 @@ Each milestone ends with green tests, `docs/demo-<milestone>.md` (steps for Olt 
 - [x] `tools/fake-printer` (section 6.7): TCP on 9100, live receipt view at `localhost:9180`, offline/paper-out/slow switches, multiple instances.
 - [ ] Expo development build running on the Android emulator (phone and ~10" tablet profiles), reaching the API and the fake printer via `10.0.2.2`.
 - [ ] GitHub Actions running build + tests for all apps.
-- [ ] `docs/decisions.md` and `docs/open-questions.md` created (seed from sections 7.2 and 12).
+- [x] `docs/decisions.md` and `docs/open-questions.md` created (seed from sections 7.2 and 12).
 **Done when:** one command starts the API, the admin app and the fake printer, the device app runs on an emulator, and CI is green.
 
 ### M1 — Identity, catalog, floor, devices
@@ -414,6 +415,9 @@ Starts only when Olt says the hardware has arrived: an 80 mm LAN/Wi-Fi thermal p
 - **A1 Kitchen display:** web screen per station, bump/recall, timers, printer fallback.
 - **A2 QR features:** QR codes per table (`qr_token`, rotatable); a digital menu; "call the waiter" and "bring the bill" buttons that notify the owning waiter's phone; QR ordering (cart → `PENDING_ACCEPT` → staff accept or reject), enabled per area (e.g. terrace only).
 - **A3 Own online ordering page**; **A4 delivery inbox** (only if Wolt/Glovo APIs exist); **A5 stock and recipes**; **A6 Serbian locale**; **A7 own SEF certification package**.
+- **A8 Insights and offer suggestions** (after M4b; reuses its reporting queries and the "today vs. usual" baseline). Rules and statistics in an `insights` module, run weekly on synced server data, shown on an owner-app "Insights" tab, each with a "why am I seeing this?" explanation. An AI model may later only *rewrite* the findings as friendly text; it never computes them. Every insight needs a minimum sample; below it, show "not enough data yet".
+  - **A8a Descriptive insights and suggested experiments:** item trends (last 4 weeks vs. the 4 before), dead hours by weekday and hour, items bought together, spend per table and per guest, falling items. Offers are framed as experiments ("try X from 15:00 to 17:00 for two weeks"), never as a promised gain. No discount feature needed.
+  - **A8b Discounts and measured offers:** a real discount feature on orders and receipts, and before/after measurement of each offer against the baseline. Blocked on open question 13. Margin-based advice needs item costs (A5, or an optional cost-per-item field; open question 14).
 
 ---
 
@@ -452,6 +456,9 @@ Starts only when Olt says the hardware has arrived: an 80 mm LAN/Wi-Fi thermal p
 11. Monitoring individual waiters (per-waiter sales, voids, cash held): anything in Kosovo labour or data-protection law we must tell staff or respect?
 12. Hardware fiscal printer path: may our (uncertified) software drive a venue's certified fiscal printer under AI 01/2026, when does the hardware transition end, and can we get the command protocol for the common models (Datecs FP-700 and others)?
 13. Discounts on the subtotal: ATK's examples spread a percentage discount over the VAT rates in proportion (Annex B p. 59, Annex F p. 81) but show a value discount as a separate amount per rate (Annex B p. 59). Which rule applies to each, how is the leftover cent assigned, and must it be spread per line or only per rate?
+14. Insights (A8): do owners know their item costs well enough to enter a cost per item, or do margin-based suggestions have to wait for stock and recipes (A5)?
+15. Insights (A8): how much history and volume does a venue need before a suggestion is trustworthy? Pick the minimum sample (weeks and units per item) with pilot data.
+16. Insights (A8): may we show per-waiter comparisons (upselling, average spend per table), or does that fall under question 11?
 
 ---
 
