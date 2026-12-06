@@ -359,6 +359,8 @@ Each milestone ends with green tests, `docs/demo-<milestone>.md` (steps for Olt 
 **Done when:** an owner can set up a venue with a menu, 12 tables, a bar printer and a kitchen printer, and print a test page to the fake printer.
 
 ### M2 — Counter POS, payments, mock fiscal
+- [ ] **Local store and sync outbox first** (section 6.5): local SQLite on every device (`expo-sqlite` on Android, SQLite in the desktop main process) with one shared schema; every device write goes to the local store and a sync outbox with a client UUIDv7; a sync worker with backoff; idempotent `PUT /api/v1/sync/...` endpoints. All M2 and M3 screens read and write through it, never straight to the API.
+  Note (2026-12-06): moved here from M5 so screens are not rewritten later; see `docs/decisions.md`.
 - [ ] Counter layout: PIN login, device shift open, table overview, quick sale, order screen with modifiers and notes; runs in the Electron desktop shell (Windows) and the Android tablet build.
 - [ ] `PrinterDriver` with Virtual and TCP drivers (Bluetooth driver written and unit-tested, verified on hardware later); ESC/POS builder with golden-file snapshot tests.
 - [ ] Send to stations through the drivers, with print queue and retry (tested with the fake printer's offline and paper-out switches).
@@ -366,7 +368,7 @@ Each milestone ends with green tests, `docs/demo-<milestone>.md` (steps for Olt 
 - [ ] `FiscalProvider` (Java + TS) and `MockFiscalProvider`; receipt sequence per venue hub; receipt printing.
 - [ ] Venue hub: local HTTP server on the counter that issues receipts for other devices (idempotent by client UUID, authenticated with device tokens); USB/serial printer driver on the desktop.
 - [ ] Voids with manager PIN and void tickets; audit log.
-**Done when:** a quick sale and a table order both print station tickets and a mock receipt on the fake printer.
+**Done when:** a quick sale and a table order both print station tickets and a mock receipt on the fake printer, also with the API stopped, and once the API is back they sync to the server exactly once.
 
 ### M3 — Waiter handheld and table ownership
 - [ ] Phone layout: waiter shift, "My tables", open table, order, send, bill, pay, receipt from the hub, print to a chosen printer.
@@ -389,7 +391,7 @@ Each milestone ends with green tests, `docs/demo-<milestone>.md` (steps for Olt 
 **Done when:** during a service the owner sees each waiter's sales and cash held on their phone (refreshing on its own and on demand), gets a push alert when a void exceeds the threshold, sees which devices haven't synced, and can see yesterday's sales by VAT rate and by waiter and reconcile every waiter's cash.
 
 ### M5 — Offline hardening
-- [ ] Full local store and outboxes on every device; sync worker with backoff; idempotent sync endpoints.
+(The local store, sync outbox and sync endpoints are built in M2; M5 hardens them.)
 - [ ] Offline issue → `ISSUED_OFFLINE` → submit on reconnect; escalating warnings.
 - [ ] Chaos tests: internet down with Wi-Fi up; Wi-Fi down with Bluetooth printer; hub down at payment; hub restart with a full fiscal outbox; printer down mid-send; app killed during sync; repeated retries.
 **Done when:** a 20-order service on three devices with the internet off syncs with zero duplicates or losses, and every ticket printed.
