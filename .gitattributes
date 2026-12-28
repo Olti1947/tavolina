@@ -1,0 +1,7 @@
+# Store and check out text files with LF on every OS, matching Prettier and Spotless.
+* text=auto eol=lf
+
+# Windows scripts keep the line endings they were committed with (CRLF).
+*.cmd -text
+
+*.pdf binary
