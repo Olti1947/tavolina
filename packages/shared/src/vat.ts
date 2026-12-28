@@ -26,7 +26,7 @@ export interface VatRateTotal {
 
 /**
  * Splits a VAT-inclusive amount: net = round_half_up(gross * 10000 / (10000 + bps)), vat = gross - net.
- * Integer math only. Negative amounts round symmetrically (half away from zero).
+ * Negative amounts round symmetrically (half away from zero).
  * Call it once per VAT rate total (see sumByRate), not per line.
  */
 export function splitVat(gross: Cents, bps: number): VatSplit {
@@ -34,11 +34,7 @@ export function splitVat(gross: Cents, bps: number): VatSplit {
   if (!Number.isSafeInteger(bps) || bps < 0) {
     throw new Error(`VAT rate must be non-negative integer basis points, got ${bps}`);
   }
-  const abs = Math.abs(gross);
-  const divisor = 10000 + bps;
-  // round_half_up(a / d) for a >= 0 is floor((2a + d) / 2d).
-  const absNet = Math.floor((2 * abs * 10000 + divisor) / (2 * divisor));
-  const net = gross < 0 ? -absNet : absNet;
+  const net = Math.sign(gross) * Math.round((Math.abs(gross) * 10000) / (10000 + bps));
   return { net, vat: gross - net };
 }
 
